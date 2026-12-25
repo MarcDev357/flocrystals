@@ -1,0 +1,37 @@
+[Unit]
+Description=Wonderflo Crystals & Oils store (SANDBOX)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=flocrystals
+Group=flocrystals
+WorkingDirectory=/var/lib/flocrystals-deploy/app/sandbox/current
+EnvironmentFile=/etc/flocrystals/sandbox.env
+EnvironmentFile=-/var/lib/flocrystals-deploy/app/sandbox/current/release.env
+ExecStart=/usr/bin/node src/server.js
+Restart=on-failure
+RestartSec=5
+TimeoutStopSec=15
+
+# Hardening: read-only system, no home, only its own data dir is writable.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+LockPersonality=true
+SystemCallArchitectures=native
+MemoryMax=768M
+UMask=0077
+ReadWritePaths=/var/lib/flocrystals/sandbox
+StandardOutput=append:/var/log/flocrystals-sandbox.log
+StandardError=append:/var/log/flocrystals-sandbox.log
+
+[Install]
+WantedBy=multi-user.target

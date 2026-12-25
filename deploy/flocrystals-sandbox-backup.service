@@ -1,0 +1,18 @@
+[Unit]
+Description=Back up the Wonderflo store database and photos (SANDBOX)
+# Nothing to back up before the first release.
+ConditionPathExists=/var/lib/flocrystals-deploy/app/sandbox/current/src/cli.js
+
+[Service]
+Type=oneshot
+User=flocrystals
+Group=flocrystals
+WorkingDirectory=/var/lib/flocrystals-deploy/app/sandbox/current
+EnvironmentFile=/etc/flocrystals/sandbox.env
+ExecStart=/usr/bin/node src/cli.js backup /var/lib/flocrystals/backups/sandbox 14
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+UMask=0077
+ReadWritePaths=/var/lib/flocrystals/sandbox /var/lib/flocrystals/backups/sandbox

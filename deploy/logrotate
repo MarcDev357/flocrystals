@@ -1,0 +1,8 @@
+/var/log/flocrystals-sandbox.log /var/log/flocrystals-deploy.log {
+    weekly
+    rotate 8
+    compress
+    missingok
+    notifempty
+    copytruncate
+}

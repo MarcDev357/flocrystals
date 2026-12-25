@@ -1,0 +1,56 @@
+name: Deploy to sandbox
+
+# Push to main -> checks -> sandbox (flowcrystals.vwwsandbox.com).
+# There is intentionally no production job. At launch, add a separate
+# workflow_dispatch-only production workflow.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-sandbox
+  cancel-in-progress: false
+
+jobs:
+  checks:
+    uses: ./.github/workflows/checks.yml
+
+  deploy-sandbox:
+    name: Deploy to sandbox
+    needs: checks
+    runs-on: ubuntu-22.04      # same system libraries as the server, for the native modules
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - name: Build release tarball
+        run: |
+          npm ci --omit=dev --no-bin-links
+          echo "$GITHUB_SHA" > COMMIT
+          tar -czf /tmp/release.tar.gz COMMIT package.json package-lock.json src public migrations seed node_modules
+
+      # The server key is forced into /opt/flocrystals-deploy/dispatch.sh: the word
+      # "sandbox" below is only a routing label, never executed as a command.
+      - name: Upload and apply on the server
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_KNOWN_HOSTS: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$DEPLOY_KNOWN_HOSTS" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+            flocrystalsdeploy@44.223.155.189 sandbox < /tmp/release.tar.gz
+
+      # CI has no preview password. The site must stay locked, and the health page must show this commit.
+      - name: Smoke test
+        run: |
+          headers=$(curl -sS -o /dev/null -D - https://flowcrystals.vwwsandbox.com/)
+          grep -q "^HTTP/[0-9.]* 401" <<< "$headers" || { echo "Expected 401 (sandbox must stay password-protected)"; echo "$headers"; exit 1; }
+          curl -fsS https://flowcrystals.vwwsandbox.com/healthz | tee /dev/stderr | grep -q "\"commit\":\"${GITHUB_SHA:0:7}\""
