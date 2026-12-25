@@ -63,10 +63,19 @@ sudo cp -a /var/lib/flocrystals/backups/sandbox/<date> /var/lib/flocrystals/sand
 ```bash
 sudo systemctl start flocrystals-sandbox
 ```
-Backups are on this server's disk only until they are added to the nightly off-site copy (`/var/www/analytics/offsite.sh`).
+If photos are missing or the store will not start, check that everything in the folder belongs to `flocrystals`.
+
+**From the off-site copy.** Every night (03:30 UTC) `/var/www/analytics/offsite.sh` takes a fresh backup and uploads it, encrypted, to Google Drive as `flocrystals-sandbox-DATE.tar.gz`, kept for 30 days. Fetch and unpack it, then follow the steps above with the unpacked folder:
+```bash
+rclone copy gcrypt:daily/DATE/flocrystals-sandbox-DATE.tar.gz .
+```
+```bash
+sudo tar -xzpf flocrystals-sandbox-DATE.tar.gz -C /var/lib/flocrystals/backups/sandbox
+```
+On a new server, also restore `/etc/flocrystals/sandbox.env` from `server-config-DATE.tar.gz` in the same Drive folder. Without its `APP_SECRET`, Square and Stripe must be reconnected. After unpacking on a new server, run `sudo chown -R flocrystals:flocrystals /var/lib/flocrystals`.
 
 ## Watching it
 `/healthz` needs no password. It answers 200 only when the database works and the background jobs (expired holds, email, payment look-ups) ran in the last five minutes. Point the uptime monitor there. Failed emails and payment problems also show on the back office home page and under Emails.
 
 ## Launch checklist (needs approval)
-Production domain and web server entry, production settings file, live provider keys with `LIVE_PAYMENTS_APPROVED=yes`, Flo reconnecting her account in live mode, one small real purchase and refund, `ALLOW_INDEXING=yes`, off-site backups, uptime monitor.
+Production domain and web server entry, production settings file, live provider keys with `LIVE_PAYMENTS_APPROVED=yes`, Flo reconnecting her account in live mode, one small real purchase and refund, `ALLOW_INDEXING=yes`, production backups added to `offsite.sh`, uptime monitor.
