@@ -52,7 +52,8 @@ COMMIT=$(head -c 40 "$NEW/COMMIT" 2>/dev/null | tr -cd '0-9a-f' || true)
 echo "APP_COMMIT=$COMMIT" > "$NEW/release.env"
 echo "Release commit: ${COMMIT:-unknown}"
 
-OLD=$(readlink -f "$APP/current" 2>/dev/null || true)
+OLD=""   # stays empty on the first release
+[ -d "$APP/current/" ] && OLD=$(readlink -f "$APP/current")
 healthy() {
   local i want="${1:0:7}" got
   for i in $(seq 1 20); do
@@ -70,7 +71,9 @@ systemctl restart "$SERVICE" || true
 if ! healthy "$COMMIT"; then
   echo "The new release is not healthy. Last log lines:" >&2
   tail -n 15 "/var/log/$SERVICE.log" >&2 || true
-  if [ -n "$OLD" ] && [ -d "$OLD" ]; then
+  if [ -z "$OLD" ]; then
+    systemctl stop "$SERVICE" || true; rm -f "$APP/current"; echo "There was no earlier release to go back to." >&2
+  else
     ln -sfn "$OLD" "$APP/current.new" && mv -Tf "$APP/current.new" "$APP/current"
     systemctl restart "$SERVICE" || true
     OLDC=$(sed -n 's/^APP_COMMIT=//p' "$OLD/release.env" 2>/dev/null || true)
