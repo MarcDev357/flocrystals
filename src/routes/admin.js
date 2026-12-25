@@ -86,7 +86,7 @@ function adminRoutes(r, app) {
       one('Sales tax', 'Whether to add tax, and your rates.', '/admin/setup/tax', !!t.mode),
       one('Store policies', 'Returns, shipping, privacy and terms.', '/admin/setup/policies', p.returns && p.shipping && p.privacy && p.terms),
       { title: 'Payments', why: pay === 'sandbox' ? 'Connected to a test account. No real money moves yet.' : pay === 'live' ? 'Customers can pay you.' : 'Connect your own Square or Stripe account.', link: '/admin/setup/payments', status: { incomplete: 'todo', sandbox: 'sandbox', live: 'live' }[pay] },
-      { title: 'Email sending', why: mail.ready() ? (cfg.mailAllow ? 'Sending to approved test addresses only.' : 'Customers get their order emails.') : 'Veteran Webworks connects this for you. Until then, emails are kept here and not sent.', link: '/admin/messages', status: mail.ready() ? (cfg.mailAllow ? 'sandbox' : 'done') : 'todo' },
+      { title: 'Email sending', why: mail.ready() ? (cfg.mailAllow ? 'Sending to approved test addresses only.' : 'Customers get their order emails.') : 'Veteran Web Works connects this for you. Until then, emails are kept here and not sent.', link: '/admin/messages', status: mail.ready() ? (cfg.mailAllow ? 'sandbox' : 'done') : 'todo' },
       one('Your first product', 'Add a real product with photos and a price.', '/admin/products', real > 0),
       one('Logo', 'Your store name is used until you add one.', '/admin/settings/store', settings.get('store').logo, true),
       one('Your story', 'A few words about you for the About page.', '/admin/content/about', settings.content('about').story, true),

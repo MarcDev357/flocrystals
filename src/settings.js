@@ -20,7 +20,7 @@ const SETTINGS = {
     { key: 'street', label: 'Street address', type: 'text', max: 120 }, { key: 'city', label: 'City', type: 'text', max: 80 },
     { key: 'state', label: 'State', type: 'select', options: ['', ...US_STATES] }, { key: 'zip', label: 'ZIP code', type: 'text', max: 10, pattern: /^\d{5}(-\d{4})?$/, error: 'Enter a 5-digit ZIP code.' },
     { key: 'show_address', label: 'Show this address on my website', type: 'check' },
-    { key: 'currency', label: 'Currency', type: 'select', required: true, options: ['USD'], hint: 'US dollars. Ask Veteran Webworks if you ever need another currency.' },
+    { key: 'currency', label: 'Currency', type: 'select', required: true, options: ['USD'], hint: 'US dollars. Ask Veteran Web Works if you ever need another currency.' },
     { key: 'timezone', label: 'Time zone', type: 'select', required: true, options: TZ }] },
   fulfillment: { title: 'Pickup and shipping', intro: 'Turn on at least one. Customers choose at checkout.', fields: [
     { key: 'pickup', label: 'Offer pickup', type: 'check' },
